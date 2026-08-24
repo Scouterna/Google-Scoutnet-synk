@@ -15,6 +15,19 @@ function synkroniseraGrupperAllaRader() {
 
 
 /**
+ * Funktion för att alla rader i kalkylarket för grupper ska synkroniseras
+ * med data hämtad direkt från Scoutnet, utan att cachad data används.
+ *
+ * E-postlistor från Scoutnet cachas i sex timmar. Använd denna funktion när
+ * du just ändrat något i Scoutnet och vill se effekten direkt i stället för
+ * att vänta ut cachen.
+ */
+function synkroniseraGrupperAllaRaderTvingaUppdatering() {
+  synkroniseraGrupperTvingaUppdatering_();
+}
+
+
+/**
  * Testfunktion för att synkronisera några rader med grupper
  */
 function synkroniseraGrupperTestsynk() {
@@ -30,6 +43,16 @@ function synkroniseraGrupperTestsynk() {
  */
 function synkroniseraGrupper_(...args)  {
   ScoutnetSynkLib.synkroniseraGrupper(KONFIG_OBJECT, args);
+}
+
+
+/**
+ * Samma som synkroniseraGrupper_ men hämtar e-postlistorna från Scoutnet
+ * även om det finns cachad data.
+ * Anropas med samma indata som synkroniseraGrupper_
+ */
+function synkroniseraGrupperTvingaUppdatering_(...args)  {
+  ScoutnetSynkLib.synkroniseraGrupper(KONFIG_OBJECT, args, true);
 }
 
 

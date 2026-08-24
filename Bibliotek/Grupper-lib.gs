@@ -12,10 +12,17 @@
  * 
  * @param {Object} INPUT_KONFIG_OBJECT - Objekt med kårens konfiguration
  * @param {string[]} args - Lista med indata
+ * @param {boolean} [forceUpdate] - Sant om e-postlistorna ska hämtas från
+ * Scoutnet även om det finns cachad data. Utelämnas den används cachen
+ * som tidigare.
  */
-function synkroniseraGrupper(INPUT_KONFIG_OBJECT, args) {
+function synkroniseraGrupper(INPUT_KONFIG_OBJECT, args, forceUpdate) {
   
-  let forceUpdate = false;
+  forceUpdate = true === forceUpdate;
+
+  if (forceUpdate) {
+    console.warn("Detta var en tvingad uppdatering. Cachad data från Scoutnet används ej");
+  }
 
   console.time("Grupper");
 
