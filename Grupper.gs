@@ -6,6 +6,14 @@
 
 
 /**
+ * Testfunktion för att synkronisera några rader med grupper
+ */
+function synkroniseraGrupperTestsynk() {
+  synkroniseraGrupperTvingaUppdatering_(0, 10);
+}
+
+
+/**
  * Funktion för att alla rader i kalkylarket för grupper
  * ska synkroniseras och e-brev skickas ut
  */
@@ -24,14 +32,6 @@ function synkroniseraGrupperAllaRader() {
  */
 function synkroniseraGrupperAllaRaderTvingaUppdatering() {
   synkroniseraGrupperTvingaUppdatering_();
-}
-
-
-/**
- * Testfunktion för att synkronisera några rader med grupper
- */
-function synkroniseraGrupperTestsynk() {
-  synkroniseraGrupper_(0, 10);
 }
 
 
