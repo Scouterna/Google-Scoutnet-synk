@@ -16,7 +16,7 @@ function addMenuForSpreadsheet() {
     .addSubMenu(ui.createMenu('Användare')
       .addItem('Synkronisera användare', 'synkroniseraAnvandare'))
     .addSubMenu(ui.createMenu('Grupper')
-      .addItem('Synkronisera alla grupper', 'synkroniseraGrupperAllaRader')
+      .addItem('Synkronisera alla grupper', 'synkroniseraGrupperAllaRaderTvingaUppdatering')
       .addItem('Synkronisera GrupperVissaRader1', 'synkroniseraGrupperVissaRader1')
       .addItem('Synkronisera GrupperVissaRader2', 'synkroniseraGrupperVissaRader2')
       .addItem('Synkronisera GrupperVissaRader3', 'synkroniseraGrupperVissaRader3')
