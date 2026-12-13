@@ -434,13 +434,44 @@ function fetchScoutnetMembersOneMailinglist_(scoutnet_list_id, cell_scoutnet_lis
     //console.warn(cacheKeyDigest);
     const cacheName = cacheKeyDigest + scoutnet_list_id;
 
+    let hamtadFranScoutnet = false;
+
     if (forceUpdate || !(kaka = cache.get(cacheName))) {
 
       const email_fields = '&contact_fields=email_mum,email_dad,alt_email,mobile_phone';
       const url = 'https://' + KONFIG.SCOUTNET_URL + '/api/' + KONFIG.ORGANISATION_TYPE + '/customlists?list_id=' + scoutnet_list_id + email_fields;
       json = urlFetch_(url, KONFIG.API_KEY_MAILINGLISTS);
+      hamtadFranScoutnet = true;
       //console.log("Json.length " + json.length);
+    }
+    else {
+      console.log("Kakan för e-postlistan " + scoutnet_list_id + " fanns redan");
+      console.log("Kakan heter " + cacheName);
+      json = kaka;
+    }
 
+    try {
+      data = JSON.parse(json);
+    }
+    catch (e) { //Om fel
+      console.error("Error. Gick ej att hämta listan " + scoutnet_list_id + " från Scoutnet");
+      if (!hamtadFranScoutnet) {
+        //Kakan innehåller något vi inte kan tolka. Släng den så att nästa
+        //körning hämtar från Scoutnet i stället för att läsa samma skräp igen.
+        console.warn("Slänger kakan " + cacheName + " då innehållet inte gick att tolka");
+        cache.remove(cacheName);
+      }
+      if (cell_scoutnet_list_id) {
+        cell_scoutnet_list_id.setBackground("red");
+      }
+
+      console.timeEnd("Hämta e-postlista från Scoutnet " + scoutnet_list_id);
+      return allMembers;
+    }
+
+    //Cachas först när svaret gått att tolka, så att ett trasigt svar från
+    //Scoutnet inte ligger kvar i cachen och används i sex timmar.
+    if (hamtadFranScoutnet) {
       //Kolla så att inte större än 100kb per kaka och sätt i så fall cache; om ej skippa det.
       //https://developers.google.com/apps-script/reference/cache/cache#put(String,String)
       //100KB ~ 102400 tecken från variabeln json
@@ -452,24 +483,6 @@ function fetchScoutnetMembersOneMailinglist_(scoutnet_list_id, cell_scoutnet_lis
       else {
         console.warn("För stor mängd data för att skapa en kaka. Kan därmed gå lite långsammare");
       }
-    }
-    else {
-      console.log("Kakan för e-postlistan " + scoutnet_list_id + " fanns redan");
-      console.log("Kakan heter " + cacheName);
-      json = kaka;
-    }
-    
-    try {
-      data = JSON.parse(json);
-    }
-    catch (e) { //Om fel
-      console.error("Error. Gick ej att hämta listan " + scoutnet_list_id + " från Scoutnet");
-      if (cell_scoutnet_list_id) {
-        cell_scoutnet_list_id.setBackground("red");
-      }
-
-      console.timeEnd("Hämta e-postlista från Scoutnet " + scoutnet_list_id);
-      return allMembers;
     }
     if (cell_scoutnet_list_id) {
       cell_scoutnet_list_id.setBackground("white");
