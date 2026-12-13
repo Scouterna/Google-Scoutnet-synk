@@ -279,6 +279,10 @@ function addExtraMemberAttributes_(allMembers) {
     addExtraMemberAttributeParentsFirstName_(member);
     addExtraMemberAttributeParentsFirstNameIfEmail_(member);
     addExtraMemberAttributeUserAccount_(useraccounts, member, todayDate);
+    addExtraMemberAttributeStatusRegisterutdrag_(member, todayDate);
+    addExtraMemberAttributeNumberOfDaysSinceRegisterutdrag_(member, todayDate);
+    addExtraMemberAttributeStatusTryggaMoten_(member, todayDate);
+    addExtraMemberAttributeNumberOfDaysSinceTryggaMoten_(member, todayDate);
   }
 }
 
@@ -422,6 +426,102 @@ function addExtraMemberAttributeUserAccount_(useraccounts, member, todayDate) {
       member.kar_konto_samma_primar = "Nej";
     }
   }
+}
+
+
+/**
+ * Lägger till extra medlemsattribut gällande antal dagar sedan Registerutdrag uppvisades
+ * samt status på uppvisat registerutdrag
+ * 
+ * @param {Object} member - Medlemsobjekt för en medlem
+ * @param {string} todayDate - Dagens datum
+ */
+function addExtraMemberAttributeStatusRegisterutdrag_(member, todayDate) {
+
+  if (member.latest_police_check) {
+    const policeCheckYear = member.latest_police_check.substr(0, 4);
+    const policeCheckMonth = member.latest_police_check.substr(5, 2) - 1;
+    const policeCheckDay = member.latest_police_check.substr(8, 2);
+
+    const nextpoliceCheckYear = Number(policeCheckYear) + 3;
+
+    const nextpoliceCheckDate = new Date(nextpoliceCheckYear, policeCheckMonth, policeCheckDay);
+    const nextpoliceCheck = nextpoliceCheckDate.toLocaleString('sv-SE', { timeZone: "Europe/Paris"});
+
+    const dagar_till_registerutdrag_fornya = dateDiff_(todayDate, nextpoliceCheck, "D");
+    
+    if (dagar_till_registerutdrag_fornya > 0) {
+      member.dagar_till_registerutdrag_fornya = dagar_till_registerutdrag_fornya;
+      member.status_registerutdrag = 'Registerutdrag giltigt';
+    }
+    else if (member.unit_role && member.alder > 14) {
+      member.dagar_till_registerutdrag_fornya = dagar_till_registerutdrag_fornya;
+      member.status_registerutdrag = 'Registerutdrag saknas';
+    }
+  }
+  else if (member.unit_role && member.alder > 14) {
+    member.dagar_till_registerutdrag_fornya = 0;
+    member.status_registerutdrag = 'Registerutdrag saknas';
+  }
+}
+
+
+/**
+ * Lägger till extra medlemsattribut gällande antal dagar sedan Registerutdrag uppvisades
+ * 
+ * @param {Object} member - Medlemsobjekt för en medlem
+ * @param {string} todayDate - Dagens datum
+ */
+function addExtraMemberAttributeNumberOfDaysSinceRegisterutdrag_(member, todayDate) {
+  member.dagar_sedan_registerutdrag = dateDiff_(member.latest_police_check, todayDate, "D");
+}
+
+
+/**
+ * Lägger till extra medlemsattribut gällande antal dagar sedan Trygga Möten genomfördes
+ * samt status på genomförd Trygga Möten
+ * 
+ * @param {Object} member - Medlemsobjekt för en medlem
+ * @param {string} todayDate - Dagens datum
+ */
+function addExtraMemberAttributeStatusTryggaMoten_(member, todayDate) {
+
+  if (member.pc_course_89) {
+    const tryggaMotenYear = member.pc_course_89.substr(0, 4);
+    const tryggaMotenMonth = member.pc_course_89.substr(5, 2) - 1;
+    const tryggaMotenDay = member.pc_course_89.substr(8, 2);
+
+    const nexttryggaMotenYear = Number(tryggaMotenYear) + 3;
+
+    const nexttryggaMotenDate = new Date(nexttryggaMotenYear, tryggaMotenMonth, tryggaMotenDay);
+    const nexttryggaMoten = nexttryggaMotenDate.toLocaleString('sv-SE', { timeZone: "Europe/Paris"});
+
+    const dagar_till_tryggamoten_fornya = dateDiff_(todayDate, nexttryggaMoten, "D");
+    
+    if (dagar_till_tryggamoten_fornya > 0) {
+      member.dagar_till_tryggamoten_fornya = dagar_till_tryggamoten_fornya;
+      member.status_tryggamoten = 'Trygga Möten giltig';
+    }
+    else if (member.unit_role && member.alder > 14) {
+      member.dagar_till_tryggamoten_fornya = dagar_till_tryggamoten_fornya;
+      member.status_tryggamoten = 'Trygga Möten saknas';
+    }
+  }
+  else if (member.unit_role && member.alder > 14) {
+    member.dagar_till_tryggamoten_fornya = 0;
+    member.status_tryggamoten = 'Trygga Möten saknas';
+  }
+}
+
+
+/**
+ * Lägger till extra medlemsattribut gällande antal dagar sedan Trygga möten genomfördes
+ * 
+ * @param {Object} member - Medlemsobjekt för en medlem
+ * @param {string} todayDate - Dagens datum
+ */
+function addExtraMemberAttributeNumberOfDaysSinceTryggaMoten_(member, todayDate) {
+  member.dagar_sedan_trygga_moten = dateDiff_(member.pc_course_89, todayDate, "D");
 }
 
 
@@ -1371,8 +1471,17 @@ function getMedlemslistorRubrikData_() {
     {"apiName": "primar_samma_anhorig_epost", "svName": "Primär e-post som anhörigs e-post"},
     {"apiName": "anhoriga_fornamn", "svName": "Anhöriga förnamn"},
     {"apiName": "anhoriga_fornamn_om_epost", "svName": "Anhöriga förnamn om e-post"},
-    {"apiName": "latest_police_check", "svName": "Registerutdrag"},
-    {"apiName": "pc_course_89", "svName": "Trygga möten"}
+    {"apiName": "anhoriga_fornamn_om_epost", "svName": "Anhöriga förnamn om e-post"},
+
+    {"apiName": "latest_police_check", "svName": "Registerutdrag uppvisad datum"},
+    {"apiName": "status_registerutdrag", "svName": "Registerutdrag status"},
+    {"apiName": "dagar_sedan_registerutdrag", "svName": "Registerutdrag dagar sedan uppvisad"},
+    {"apiName": "dagar_till_registerutdrag_fornya", "svName": "Registerutdrag dagar kvar"},
+    
+    {"apiName": "pc_course_89", "svName": "Trygga möten genomförd datum"},
+    {"apiName": "status_tryggamoten", "svName": "Trygga Möten status"},
+    {"apiName": "dagar_sedan_trygga_moten", "svName": "Trygga möten dagar sedan genomförd"},
+    {"apiName": "dagar_till_tryggamoten_fornya", "svName": "Trygga Möten dagar kvar"}
   ];
 
   return mlrd;
