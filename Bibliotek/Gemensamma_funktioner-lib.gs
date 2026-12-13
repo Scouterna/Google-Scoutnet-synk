@@ -416,7 +416,7 @@ function urlFetch_(url, apiKey) {
  */
 function fetchScoutnetMembersOneMailinglist_(scoutnet_list_id, cell_scoutnet_list_id, forceUpdate) {
   
-  const cacheExpirationInSeconds = 21600; //6 timmar
+  const cacheExpirationInSeconds = 1200; //20 minuter
   console.time("Hämta e-postlista från Scoutnet " + scoutnet_list_id);
   
   const cache = CacheService.getScriptCache();
@@ -470,7 +470,7 @@ function fetchScoutnetMembersOneMailinglist_(scoutnet_list_id, cell_scoutnet_lis
     }
 
     //Cachas först när svaret gått att tolka, så att ett trasigt svar från
-    //Scoutnet inte ligger kvar i cachen och används i sex timmar.
+    //Scoutnet inte ligger kvar i cachen och används i 20 minuter.
     if (hamtadFranScoutnet) {
       //Kolla så att inte större än 100kb per kaka och sätt i så fall cache; om ej skippa det.
       //https://developers.google.com/apps-script/reference/cache/cache#put(String,String)
