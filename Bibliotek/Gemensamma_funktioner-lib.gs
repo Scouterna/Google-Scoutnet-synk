@@ -769,6 +769,90 @@ function fetchScoutnetMembers_(forceUpdate, fetchWaitingMembers) {
   return allMembers;
 }
 
+/**
+ * Mappning (per körning) mellan medlemsnummer och primär e-postadress för
+ * kårens Google-konto. Byggs lazy av getGoogleAccount_() vid första anropet,
+ * så att uppslag mot AdminDirectory görs en gång istället för ett per medlem.
+ * Värdet null innebär att mappen inte har skapats.
+ */
+let googleAccountEmailByMemberNo = null;
+
+/**
+ * true om hämtningen av mappningen misslyckades efter alla försök. Då ska
+ * getGoogleAccount_() slå upp varje medlem enskilt i stället. Är mappen
+ * däremot hämtad utan fel saknas en medlem som inte finns i den garanterat
+ * i underorganisationen och inget uppslag behövs alls.
+ */
+let googleAccountMapFetchFailed = false;
+
+
+/**
+ * Skapa en mappning mellan medlemsnummer och Google-kontoadress.
+ * Hämtar alla konton under kårens underorganisation (DEFAULT_ORG_UNIT_PATH)
+ * i ett anrop. Endast konton där ska synkas med medlemsnummer.
+ * Misslyckas hämtningen sätts googleAccountMapFetchFailed=true,
+ * då kommer getGoogleAccount_() slå upp varje medlem enskilt.
+ *
+ * Metoden kommer att försöka göra anropet tre gånger innan den ger upp.
+ *
+ * @returns {Object} - Map med medlemsnummer som nyckel och primär e-postadress för Google-kontot som värde
+ */
+function getGoogleAccountMap_() {
+
+  if (null !== googleAccountEmailByMemberNo) {
+    return googleAccountEmailByMemberNo;
+  }
+
+  let map = {};
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      map = {}; //Börja om från början vid varje försök, så en ofullständig hämtning aldrig används
+      let pageToken, page;
+      do {
+        page = AdminDirectory.Users.list({
+          domain: KONFIG.DOMAIN,
+          query: "orgUnitPath='" + KONFIG.DEFAULT_ORG_UNIT_PATH + "'",
+          orderBy: 'givenName',
+          maxResults: 500,
+          projection: 'full', //Behövs för att externalIds (medlemsnummer) ska komma med
+          pageToken: pageToken
+        });
+        const users = page.users;
+        if (users) {
+          for (let i = 0; i < users.length; i++) {
+            const externalIds = users[i].externalIds;
+            if (externalIds) {
+              for (let k = 0; k < externalIds.length; k++) {
+                if (externalIds[k].value && !(externalIds[k].value in map)) {
+                  // Första vinner, i samma ordning som den gamla uppslaget per medlem
+                  // (Users.list med orderBy givenName och maxResults 1) gav
+                  map[externalIds[k].value] = users[i].primaryEmail;
+                }
+              }
+            }
+          }
+        }
+        pageToken = page.nextPageToken;
+      } while (pageToken);
+      break;
+    }
+    catch(e) {
+      console.error("Problem med att anropa GoogleTjänst AdminDirectory.Users i funktionen getGoogleAccountMap, försök " + (attempt + 1));
+      if (2 === attempt) {
+        console.error("Ge upp skapandet av mappningen. Uppslag av Google-konto sker i stället per medlem.");
+        map = {};
+        googleAccountMapFetchFailed = true;
+      }
+      else {
+        Utilities.sleep((Math.pow(2,attempt)*1000) + (Math.round(Math.random() * 1000))); //Vänta lite innan nästa försök
+      }
+    }
+  }
+
+  googleAccountEmailByMemberNo = map;
+  return map;
+}
 
 /**
  * Om en medlem (dennes member_no) har ett Googlekonto
@@ -780,7 +864,26 @@ function fetchScoutnetMembers_(forceUpdate, fetchWaitingMembers) {
  */
 function getGoogleAccount_(member_no) {
 
-  const qry = "externalId='"+ member_no +"'";
+  const googleAccountMap = getGoogleAccountMap_();
+
+  // Uppslaget finns i mappen, behöver inte göra något Directory-API-anrop.
+  // Värdet kan vara "" (negativa svar sparas också).
+  if (member_no in googleAccountMap) {
+    return googleAccountMap[member_no];
+  }
+
+  if (!googleAccountMapFetchFailed) {
+    // Mappningen hämtades utan fel: medlemmen saknas i den, alltså finns inget
+    // Googlekonto med detta medlemsnummer under underorganisationen.
+    // Negativa svar behöver inte sparas, varje saknad medlem ger "".
+    return "";
+  }
+
+  // Mappningen kunde inte hämtas, slå upp medlemmen enskilt i stället
+
+  // Sök endast bland konton under kårens underorganisation, samma avgränsning
+  // som mappningen i getGoogleAccountMap_ använder
+  const qry = "orgUnitPath='" + KONFIG.DEFAULT_ORG_UNIT_PATH + "' AND externalId='"+ member_no +"'";
   let users;
 
   for (let n = 0; n < 6; n++) {
@@ -795,19 +898,19 @@ function getGoogleAccount_(member_no) {
         maxResults: 1
       });
       users = page.users;
+      let googleAccountEmail = "";
       if (users) {
         //console.log('%s (%s)', users[0].name.fullName, users[0].primaryEmail);
-        return users[0].primaryEmail;
+        googleAccountEmail = users[0].primaryEmail;
       }
-      else {
-        //console.log('Inget användarkonto hittades med medlemsnummer ' + member_no);
-        return "";
-      }
+
+      googleAccountMap[member_no] = googleAccountEmail; // Spara svaret för denna körning
+      return googleAccountEmail;
     } catch(e) {
       console.error("Problem med att anropa GoogleTjänst Users.list i funktionen getGoogleAccount");
       if (n === 5) {
         throw e;
-      } 
+      }
       Utilities.sleep((Math.pow(2,n)*1000) + (Math.round(Math.random() * 1000)));
     }
   }
