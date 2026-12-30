@@ -146,18 +146,19 @@ function getMedlemslistorKonfigRubrikData_() {
   medlemslistaKonfigRubrikData["namn"] = 0;
   medlemslistaKonfigRubrikData["scoutnet_list_id"] = 1;
   medlemslistaKonfigRubrikData["spreadsheetUrl"] = 2;
-  medlemslistaKonfigRubrikData["email_draft_subject"] = 3;
-  medlemslistaKonfigRubrikData["email_condition"] = 4;
-  medlemslistaKonfigRubrikData["email_document_merge"] = 5;
+  medlemslistaKonfigRubrikData["spreadsheet_filter_attribute"] = 3;
+  medlemslistaKonfigRubrikData["email_draft_subject"] = 4;
+  medlemslistaKonfigRubrikData["email_condition"] = 5;
+  medlemslistaKonfigRubrikData["email_document_merge"] = 6;
 
-  medlemslistaKonfigRubrikData["email_sender_name"] = 6;
-  medlemslistaKonfigRubrikData["email_sender_email"] = 7;
-  medlemslistaKonfigRubrikData["email_replyto"] = 8;
-  medlemslistaKonfigRubrikData["email_noreply"] = 9;
+  medlemslistaKonfigRubrikData["email_sender_name"] = 7;
+  medlemslistaKonfigRubrikData["email_sender_email"] = 8;
+  medlemslistaKonfigRubrikData["email_replyto"] = 9;
+  medlemslistaKonfigRubrikData["email_noreply"] = 10;
   
-  medlemslistaKonfigRubrikData["email_recipient"] = 10;
-  medlemslistaKonfigRubrikData["email_cc"] = 11;
-  medlemslistaKonfigRubrikData["email_bcc"] = 12;
+  medlemslistaKonfigRubrikData["email_recipient"] = 11;
+  medlemslistaKonfigRubrikData["email_cc"] = 12;
+  medlemslistaKonfigRubrikData["email_bcc"] = 13;
 
   return medlemslistaKonfigRubrikData;
 }
@@ -214,7 +215,7 @@ function skapaRubrikerMedlemslistor(INPUT_KONFIG_OBJECT) {
   /*******Rad 2********************/
   // Våra värden vi vill ha som rubriker för de olika kolumnerna på rad 2
   const values_rad2 = [
-    ["Namn", "Scoutnet-id", "Länk till kalkylark", "Ämnesrad på utkastet i Gmail", "Villkor", "Koppla dokument",
+    ["Namn", "Scoutnet-id", "Länk till kalkylark", "Specifika medlemsattribut", "Ämnesrad på utkastet i Gmail", "Villkor", "Koppla dokument",
     "Avsändare namn", "Avsändare e-post", "Svarsadress e-post", "Svara-ej",
     "Mottagare e-post", "Kopia e-post", "Blindkopia e-post"]
   ];
@@ -1033,7 +1034,7 @@ function replaceTemplate_(textInput, attribut, dataArray) {
 
   for (let i = 0; textMatches && i<textMatches.length; i++) {
     
-    //Ny data för aktuell personsom ska ersätta kortkoden
+    //Ny data för aktuell person som ska ersätta kortkoden
     const replaceData = getReplaceDataForShortcode_(textMatches[i], attribut, dataArray);
     //Ersätt koden med personlig data
     text = text.replace(textMatches[i], replaceData || '');
@@ -1255,10 +1256,15 @@ function updateMemberlist_(selection, rad_nummer, radInfo, grd, allMembers, spre
     }
   }
 
-  const mlrd = getMedlemslistorRubrikData_();
+  /************************/
+  const spreadsheet_filter_attribute = radInfo[grd["spreadsheet_filter_attribute"]]; //Själva datan
+  const cell_spreadsheet_filter_attribute = selection.getCell(rad_nummer, grd["spreadsheet_filter_attribute"]+1); //Range
+
+  const mlrd = getMedlemslistorRubrikData_(spreadsheet_filter_attribute, cell_spreadsheet_filter_attribute);  
   //console.log(mlrd);
   const numAttrMembers = mlrd.length;
   console.log("Antal medlemsattribut att använda " + numAttrMembers);
+  /************************/
 
   const sheet = spreadsheet.getSheets()[0];
 
@@ -1414,14 +1420,17 @@ function setCustomColumns_(sheet, startCol, numRow) {
 
 
 /**
- * Returnerar lista med objekt för standardkolumner i externa kalkylbladet med namn
+ * Returnerar lista med objekt för kolumner i externa kalkylbladet med namn
  * i Scoutnets API och det svenska attributnamnet
+ * 
+ * @param {string} spreadsheet_filter_attribute - Kommaseparerad sträng med medlemsattribut att använda för en medlemslista
+ * @param {Object} cell_spreadsheet_filter_attribute - En cell i ett Google Kalkylblad
  *
  * @returns {Object[]} - Lista med objekt för standardkolumner i externa kalkylbladet
  */
-function getMedlemslistorRubrikData_() {
-  
-  const mlrd = [
+function getMedlemslistorRubrikData_(spreadsheet_filter_attribute, cell_spreadsheet_filter_attribute) {
+
+  let mlrd = [
     {"apiName": "member_no", "svName": "Medlemsnr."},
     {"apiName": "first_name", "svName": "Förnamn"},
     {"apiName": "last_name", "svName": "Efternamn"},
@@ -1489,6 +1498,30 @@ function getMedlemslistorRubrikData_() {
     {"apiName": "dagar_sedan_trygga_moten", "svName": "Trygga möten dagar sedan genomförd"},
     {"apiName": "dagar_till_tryggamoten_fornya", "svName": "Trygga Möten dagar kvar"}
   ];
+
+  const spreadsheet_filter_attribute_SplitArray = spreadsheet_filter_attribute.split(",").map(item => item.trim().toLowerCase());
+
+  if (spreadsheet_filter_attribute && spreadsheet_filter_attribute_SplitArray.length) {
+    mlrd = mlrd.filter(tmp_mlrd => spreadsheet_filter_attribute_SplitArray.includes(tmp_mlrd.svName.toLowerCase()));
+    console.log("Specifika medlemsattribut att använda för denna medlemslista");
+    console.log(mlrd);
+
+    const mlrd_ogiltig = spreadsheet_filter_attribute_SplitArray.filter(item => !mlrd.some(tmp_mlrd => tmp_mlrd.svName.toLowerCase() === item));
+
+    if (cell_spreadsheet_filter_attribute) {
+      if (mlrd_ogiltig.length > 0) {
+        console.warn("Följande attribut saknas: " + mlrd_ogiltig);
+        setBackgroundColour_(cell_spreadsheet_filter_attribute, "yellow", false);
+      }
+      else  { //Alla angivna attribut som angavs finns
+      //console.log("Alla angivna attribut hittades");
+      setBackgroundColour_(cell_spreadsheet_filter_attribute, "white", false);
+      }      
+    }
+  }
+  else {
+    setBackgroundColour_(cell_spreadsheet_filter_attribute, "yellow", false);
+  }
 
   return mlrd;
 }

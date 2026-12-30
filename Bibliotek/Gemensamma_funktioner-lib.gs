@@ -884,13 +884,17 @@ function setBackgroundColour_(cell, colour, force) {
   if ("white" === colourString) {
     colourCode = "#ffffff";
   }
+  else if ("yellow" === colourString) {
+    colourCode = "#ffff00";
+  }
   else {
     colourCode = colour;
-    console.log("Denna färg är ej definerad sedan tidigare");
+    console.warn("Denna färg är ej definerad sedan tidigare: " + colour);
   }
 
   if (!force && colourCode !== cell.getBackground()) {
     console.log("Ändring av färg för cellen - ej tvingad");
+    console.log("Tidigare färg i cellen: " + cell.getBackground());
     cell.setBackground(colourCode);
   }
   else if (force) {
