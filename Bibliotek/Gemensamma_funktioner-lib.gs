@@ -747,7 +747,7 @@ function fetchScoutnetMembers_(forceUpdate, fetchWaitingMembers) {
   
   const variabel_lista_not_lowercase = ['member_no', 'first_name', 'last_name', 'nickname', 'ssno',
                                         'note', 'date_of_birth', 'status',
-                                        'created_at', 'confirmed_at', 'group', 'unit', 'patrol', 'unit_role', 'group_role',
+                                        'created_at', 'confirmed_at', 'group', 'unit', 'unit_type', 'patrol', 'unit_role', 'group_role',
                                         'sex', 'address_co', 'address_1', 'address_2' , 'address_3', 'postcode', 'town',
                                         'country', 'contact_mobile_phone', 'contact_home_phone', 'contact_mothers_name',
                                         'contact_mobile_mum', 'contact_telephone_mum', 'contact_fathers_name', 'contact_mobile_dad',
@@ -755,7 +755,7 @@ function fetchScoutnetMembers_(forceUpdate, fetchWaitingMembers) {
                                         'current_term', 'current_term_due_date', 'avatar_updated', 'avatar_url', 'latest_police_check', 'pc_course_89'];
   
   //Dessa attributvärden ska användas som gemener för bättre jämförelser
-  const variabel_lista_lowercase = ['email', 'contact_email_mum', 'contact_email_dad', 'contact_alt_email', 'extra_emails'];
+  const variabel_lista_lowercase = ['email', 'contact_email_mum', 'contact_email_dad', 'contact_alt_email', 'contact_scouterna-email', 'extra_emails'];
 
   //console.log(medlemmar);
   for (x in medlemmar) {
