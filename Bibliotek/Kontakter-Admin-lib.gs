@@ -554,27 +554,21 @@ function getContactGroupsData_(listOfGroupEmails, forceUpdate) {
     if (!name) {
       const cell = selection.getCell(rad_nummer,grd["namn"]+1);
       console.warn("Sätter cellen för namn till gul");
-      cell.setBackground("yellow");
+      setBackgroundColour_(cell, "yellow", false);
     }
     else if (name) {
       const cell = selection.getCell(rad_nummer,grd["namn"]+1);
-      if ("#ffffff" !== cell.getBackground()) {
-        console.log("Sätter cellen för namn till vit");
-        cell.setBackground("white");
-      }
+      setBackgroundColour_(cell, "white", false);
     }
     
     if (email && checkIfEmailIsAGroup_(email)) {
       const cell = selection.getCell(rad_nummer,grd["e-post"]+1);
-      if ("#ffffff" !== cell.getBackground()) {
-        console.log("Sätter cellen för e-post till vit");
-        cell.setBackground("white");
-      }
+      setBackgroundColour_(cell, "white", false);
     }
     else {
       const cell = selection.getCell(rad_nummer,grd["e-post"]+1);
       console.error("Sätter cellen för e-post till röd");
-      cell.setBackground("red");
+      setBackgroundColour_(cell, "red", false);
     }
 
     if (updateContactGroup) {

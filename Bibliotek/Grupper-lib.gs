@@ -346,7 +346,7 @@ function groupAlreadyExists_(selection, rad_nummer, groupId, email, radInfo, nam
     email = group.email;
     let cell = selection.getCell(rad_nummer, grd["e-post"]+1);
     cell.setValue(email);
-    cell.setBackground("white");
+    setBackgroundColour_(cell, "white", false);
   }
   else if (email) { //Kontrollerar om vi behöver uppdatera
     
@@ -404,7 +404,7 @@ function groupIdAndEmailExists_(selection, rad_nummer, groupId, email, radInfo, 
       
       let cell = selection.getCell(rad_nummer, grd["e-post"]+1);
       cell.setValue(email);
-      cell.setBackground("white");
+      setBackgroundColour_(cell, "white", false);
       
       cell = selection.getCell(rad_nummer, grd["groupId"]+1);
       cell.setValue(groupId);
@@ -414,7 +414,7 @@ function groupIdAndEmailExists_(selection, rad_nummer, groupId, email, radInfo, 
     else { //Om gruppens e-postadress redan finns
       console.error("Gruppens e-postadress är ändrad till en annan grupp som redan finns");
       const cell = selection.getCell(rad_nummer, grd["e-post"]+1);
-      cell.setBackground("red");
+      setBackgroundColour_(cell, "red", false);
     }
   }
   else if (name !== group.name) { //Om namnet, men inte e-postadressen för gruppen ändrats
@@ -478,7 +478,7 @@ function mightNeedToCreateGroup_(selection, rad_nummer, email, name, grd) {
     
     let cell = selection.getCell(rad_nummer, grd["e-post"]+1);
     cell.setValue(email);
-    cell.setBackground("white");
+    setBackgroundColour_(cell, "white", false);
     
     cell = selection.getCell(rad_nummer, grd["groupId"]+1);
     cell.setValue(groupId);
@@ -1496,7 +1496,7 @@ function getEmailadressesToSendSpamNotification_(group_moderate_content_email, c
   
   for (let i = 0; i < emailAdresses.length; i++) {
     if (checkIfEmailIsAGroup_(emailAdresses[i])) {
-      cell_group_moderate_content_email.setBackground("red");
+      setBackgroundColour_(cell_group_moderate_content_email, "red", false);
     }
     else {
       emailAdressesNotGroups.push(emailAdresses[i]);
@@ -1506,11 +1506,11 @@ function getEmailadressesToSendSpamNotification_(group_moderate_content_email, c
   if (emailAdressesNotGroups.length === emailAdresses.length) {
     if (boolModerateGroupEmail) {
       //E-post för skräppostmoderator är angiven
-      cell_group_moderate_content_email.setBackground("white");
+      setBackgroundColour_(cell_group_moderate_content_email, "white", false);
     }
     else {
       //E-post för skräppostmoderator är ej angiven
-      cell_group_moderate_content_email.setBackground("yellow");
+      setBackgroundColour_(cell_group_moderate_content_email, "yellow", false);
     }
   }
   emailAdresses = emailAdressesNotGroups;

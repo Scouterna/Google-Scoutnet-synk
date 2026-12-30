@@ -462,7 +462,7 @@ function fetchScoutnetMembersOneMailinglist_(scoutnet_list_id, cell_scoutnet_lis
         cache.remove(cacheName);
       }
       if (cell_scoutnet_list_id) {
-        cell_scoutnet_list_id.setBackground("red");
+        setBackgroundColour_(cell_scoutnet_list_id, "red", false);
       }
 
       console.timeEnd("Hämta e-postlista från Scoutnet " + scoutnet_list_id);
@@ -485,7 +485,7 @@ function fetchScoutnetMembersOneMailinglist_(scoutnet_list_id, cell_scoutnet_lis
       }
     }
     if (cell_scoutnet_list_id) {
-      cell_scoutnet_list_id.setBackground("white");
+      setBackgroundColour_(cell_scoutnet_list_id, "white", false);
     }
 
     const medlemmar = data.data;
@@ -501,7 +501,7 @@ function fetchScoutnetMembersOneMailinglist_(scoutnet_list_id, cell_scoutnet_lis
     }
   }
   else {
-    cell_scoutnet_list_id.setBackground("yellow");
+    setBackgroundColour_(cell_scoutnet_list_id, "yellow", false);
   }
   
   console.timeEnd("Hämta e-postlista från Scoutnet " + scoutnet_list_id);
@@ -887,6 +887,9 @@ function setBackgroundColour_(cell, colour, force) {
   else if ("yellow" === colourString) {
     colourCode = "#ffff00";
   }
+  else if ("red" === colourString) {
+    colourCode = "#ff0000";
+  }
   else {
     colourCode = colour;
     console.warn("Denna färg är ej definerad sedan tidigare: " + colour);
@@ -898,7 +901,7 @@ function setBackgroundColour_(cell, colour, force) {
     cell.setBackground(colourCode);
   }
   else if (force) {
-    console.log("Ändring av färg för cellen - ej tvingad");
+    console.log("Ändring av färg för cellen - Tvingad");
     cell.setBackground(colourCode);
   }
 }

@@ -93,7 +93,7 @@ function synkroniseraMedlemslistor(INPUT_KONFIG_OBJECT, start, slut, shouldUpdat
     
     let cell = selection.getCell(rad_nummer, grd["namn"]+1);
     if (!name) { //Kolla om fältet för namn är angivet
-      cell.setBackground("yellow");
+      setBackgroundColour_(cell, "yellow", false);
     }
     else {
       setBackgroundColour_(cell, "white", false);
@@ -600,7 +600,7 @@ function openSpreadsheetUrlForMemberlist_(selection, rad_nummer, grd, spreadshee
   }
   catch (e) { //Om url är fel
     console.error(e);
-    cell.setBackground("red");
+    setBackgroundColour_(cell, "red", false);
     return false;
   }
 }
@@ -634,7 +634,7 @@ function skickaMedlemslista_(selection, rad_nummer, radInfo, grd, rowSpreadsheet
   let cell = selection.getCell(rad_nummer, grd["email_draft_subject"]+1);
   if (!draft) { //Kolla om ämnesraden är korrekt
     console.error("Ogiltig ämmnesrad " + email_draft_subject);
-    cell.setBackground("red");
+    setBackgroundColour_(cell, "red", false);
     return;
   }
   else {
@@ -647,7 +647,7 @@ function skickaMedlemslista_(selection, rad_nummer, radInfo, grd, rowSpreadsheet
   }
   else {
     console.warn("Inget avsändarnamn angivet");
-    cell.setBackground("yellow");
+    setBackgroundColour_(cell, "yellow", false);
   }
   
   cell = selection.getCell(rad_nummer, grd["email_document_merge"]+1);
@@ -661,13 +661,13 @@ function skickaMedlemslista_(selection, rad_nummer, radInfo, grd, rowSpreadsheet
     }
     else {
       console.error("Fel på något dokument-id");
-      cell.setBackground("red");
+      setBackgroundColour_(cell, "red", false);
       return;
     }
   }
   else {
     console.log("Inget koppla dokument angivet");
-    cell.setBackground("yellow");
+    setBackgroundColour_(cell, "yellow", false);
   }
   /**************************************************************************/
 
@@ -1114,11 +1114,11 @@ function getSender_(textInput, nameOfTheAttribute, attribut, dataArray, cell, em
   }
   else if (!text) {
     console.warn("Ingen " + nameOfTheAttribute + " angiven");
-    cell.setBackground("yellow");
+    setBackgroundColour_(cell, "yellow", false);
   }
   else {
     console.error("Ogiltig " + nameOfTheAttribute + " angiven " + text +". Vi hoppar över denna person");
-    cell.setBackground("red");
+    setBackgroundColour_(cell, "red", false);
     return false;
   }
   return true;
