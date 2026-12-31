@@ -689,9 +689,9 @@ function createGroup_(email, name, shouldUpdateListOfGroups) {
     "description": "Scoutnet"
   };
   AdminDirectory.Groups.insert(groupToCreate);
-  
+  Utilities.sleep(1000);  //Vänta en sekund
   const group = getAdminDirectoryGroup_(email);
-
+  
   if (shouldUpdateListOfGroups) {
     updateListOfGroups_();
   }
