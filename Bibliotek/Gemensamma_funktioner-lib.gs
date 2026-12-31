@@ -36,10 +36,14 @@ function addMenuForSpreadsheet() {
  * @param {Object} INPUT_KONFIG_OBJECT - Objekt med kårens konfiguration
  */
 function checkDataFromKonfig(INPUT_KONFIG_OBJECT) {
-  console.info("Kontrollera data från Konfiguration.gs");
+  console.info("Kontrollera data från Konfiguration.gs och andra inställningar");
 
   KONFIG = INPUT_KONFIG_OBJECT;
   
+  console.info("*****************");
+  console.info("Kontrollera att alla Google tjänster har godkänts av användare");
+  checkGoogleServicesScope();
+
   console.info("*****************");
   console.info("Kårens domännamn");
   try {
@@ -128,6 +132,25 @@ function checkDataFromKonfig(INPUT_KONFIG_OBJECT) {
   else  {
     console.warn(KONFIG.CONTACT_GROUPS_EMAIL_CREDENTIALS_SENDER_FROM + " - Eventuellt felaktig");
   }
+}
+
+
+/**
+ * Kontrollerar att alla Google tjänster med oath omfång har godkänts av användaren
+ */
+function checkGoogleServicesScope() {
+  ScriptApp.requireScopes(ScriptApp.AuthMode.FULL, [
+    'https://www.googleapis.com/auth/admin.directory.user',
+    'https://www.googleapis.com/auth/admin.directory.orgunit',
+    'https://www.googleapis.com/auth/admin.directory.group',
+    'https://www.googleapis.com/auth/apps.groups.settings',
+    'https://www.googleapis.com/auth/userinfo.email',
+    'https://www.googleapis.com/auth/spreadsheets',
+    'https://www.googleapis.com/auth/drive',
+    'https://www.googleapis.com/auth/documents',
+    'https://www.googleapis.com/auth/script.external_request',
+    'https://mail.google.com/'
+  ]);
 }
 
 
